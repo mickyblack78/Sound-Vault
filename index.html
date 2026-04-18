@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Vault - v1.0</title>
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22RiffVault%22,%22short_name%22:%22Vault%22,%22display%22:%22standalone%22,%22start_url%22:%22.%22}">
+    <style>
+        :root { --bg: #0f0f0f; --text: #e0e0e0; --accent: #00ff88; --bar-bg: #1a1a1a; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: sans-serif; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+        
+        /* A: Top Menu */
+        #menu-bar { padding: 10px; background: #000; display: flex; align-items: center; border-bottom: 1px solid #333; }
+        .menu-btn { background: #222; border: 1px solid #444; color: #fff; padding: 8px 12px; margin-right: 5px; border-radius: 4px; font-size: 12px; }
+
+        /* B: Track Bars */
+        .track-container { flex: 1; display: flex; flex-direction: column; padding: 10px; gap: 10px; }
+        .track-bar { flex: 1; background: var(--bar-bg); border: 2px solid #333; border-radius: 8px; position: relative; overflow: hidden; }
+        .track-bar.active { border-color: var(--accent); }
+        .bar-label { position: absolute; top: 5px; left: 10px; font-size: 10px; color: #666; text-transform: uppercase; }
+
+        /* Floating Menu */
+        #floating-menu { position: absolute; background: #333; border: 1px solid var(--accent); border-radius: 4px; display: none; z-index: 100; flex-direction: column; padding: 5px; }
+        #floating-menu button { background: none; border: none; color: white; padding: 8px; text-align: left; font-size: 12px; border-bottom: 1px solid #444; }
+
+        /* C: Bottom Right Command Dial */
+        #dial-container { position: fixed; bottom: 20px; right: 20px; width: 120px; height: 120px; z-index: 1000; }
+        #main-dial { width: 80px; height: 80px; background: #222; border: 4px solid var(--accent); border-radius: 50%; position: absolute; top: 20px; left: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(0,255,136,0.3); }
+        #dial-mode { font-size: 10px; text-transform: uppercase; font-weight: bold; }
+        .dial-ctrl { position: absolute; width: 30px; height: 30px; background: #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        #ctrl-up { top: 0; left: 45px; } #ctrl-down { bottom: 0; left: 45px; }
+        #ctrl-left { left: 0; top: 45px; } #ctrl-right { right: 0; top: 45px; }
+    </style>
+</head>
+<body>
+
+<div id="menu-bar">
+    <button class="menu-btn" onclick="uiAction('saveAs')">Save As</button>
+    <button class="menu-btn" onclick="uiAction('save')">Save</button>
+    <button class="menu-btn" onclick="document.getElementById('fileInput').click()">Import</button>
+    <button class="menu-btn">Ph</button>
+    <button class="menu-btn">Ph</button>
+</div>
+
+<div class="track-container">
+    <div id="bar-top" class="track-bar active" onclick="switchBar('top')">
+        <span class="bar-label">Source (MP4/MP3)</span>
+        <canvas id="wave-top"></canvas>
+    </div>
+    <div id="bar-bottom" class="track-bar" onclick="switchBar('bottom')">
+        <span class="bar-label">Active Edit (Riff)</span>
+        <canvas id="wave-bottom"></canvas>
+    </div>
+</div>
+
+<div id="floating-menu">
+    <button onclick="clipAction('move')">Move</button>
+    <button onclick="clipAction('drag')">Drag</button>
+    <button onclick="clipAction('copy')">Copy</button>
+    <button onclick="clipAction('save')">Save</button>
+    <button onclick="clipAction('delete')">Delete</button>
+</div>
+
+<div id="dial-container">
+    <div id="main-dial" onclick="toggleDialMode()">
+        <div id="dial-mode">Volume</div>
+    </div>
+    <div class="dial-ctrl" id="ctrl-up">P</div>
+    <div class="dial-ctrl" id="ctrl-down">H</div>
+    <div class="dial-ctrl" id="ctrl-left">&lt;&lt;</div>
+    <div class="dial-ctrl" id="ctrl-right">&gt;&gt;</div>
+</div>
+
+<input type="file" id="fileInput" hidden accept="audio/*,video/mp4">
+
+<script>
+    let currentMode = 0;
+    const modes = ["Volume", "Tempo", "0.1 Nudge"];
+    let activeBar = 'top';
+
+    function toggleDialMode() {
+        currentMode = (currentMode + 1) % modes.length;
+        document.getElementById('dial-mode').innerText = modes[currentMode];
+    }
+
+    function switchBar(bar) {
+        activeBar = bar;
+        document.getElementById('bar-top').classList.toggle('active', bar === 'top');
+        document.getElementById('bar-bottom').classList.toggle('active', bar === 'bottom');
+    }
+
+    function uiAction(type) {
+        console.log("UI Action Triggered:", type);
+        // Integrity Check: Logic hooks for splitting and letterbox saving go here.
+    }
+
+    function clipAction(type) {
+        console.log("Clip Action:", type);
+        document.getElementById('floating-menu').style.display = 'none';
+    }
+
+    // Placeholder for waveform rendering logic
+    const canvasT = document.getElementById('wave-top');
+    const canvasB = document.getElementById('wave-bottom');
+</script>
+</body>
+</html>
